@@ -1,0 +1,72 @@
+generator client {
+  provider = "prisma-client-js"
+  output   = "../src/generated/client"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id           String         @id @default(uuid())
+  email        String         @unique
+  passwordHash String
+  role         String         @default("DONOR") // DONOR, ORG, ADMIN, RANGER
+  name         String
+  createdAt    DateTime       @default(now())
+  
+  Organization Organization?
+  Donations    Donation[]
+}
+
+model Organization {
+  id                String    @id @default(uuid())
+  userId            String    @unique
+  user              User      @relation(fields: [userId], references: [id])
+  name              String
+  status            String    @default("PENDING") // PENDING, APPROVED, SUSPENDED
+  lastReportDate    DateTime?
+  gracePeriodEndsAt DateTime?
+  
+  Reports           Report[]
+}
+
+model Donation {
+  id              String         @id @default(uuid())
+  donorId         String
+  donor           User           @relation(fields: [donorId], references: [id])
+  amount          Float
+  currency        String         @default("USD")
+  status          String         @default("PENDING") // PENDING, COMPLETED, FAILED
+  stripeSessionId String?
+  createdAt       DateTime       @default(now())
+}
+
+model Alert {
+  id        String      @id @default(uuid())
+  type      String      // DEFORESTATION, CHAINSAW, FIRE
+  lat       Float
+  lng       Float
+  severity  Int         @default(1)
+  status    String      @default("UNVERIFIED") // UNVERIFIED, VERIFIED, FALSE_ALARM
+  createdAt DateTime    @default(now())
+}
+
+model Report {
+  id             String       @id @default(uuid())
+  orgId          String
+  organization   Organization @relation(fields: [orgId], references: [id])
+  month          Int
+  year           Int
+  content        String
+  createdAt      DateTime     @default(now())
+}
+
+model PlantRecommendation {
+  id                 String   @id @default(uuid())
+  region             String
+  soilType           String
+  recommendedSpecies String
+  createdAt          DateTime @default(now())
+}

@@ -1,0 +1,17 @@
+name: AI Models CI
+on:
+  push:
+    paths: ['ai-models/**']
+  pull_request:
+    paths: ['ai-models/**']
+jobs:
+  lint:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: pip install -r ai-models/serving/requirements.txt
+      - run: python -c "from main import app; print('FastAPI app loaded')"
+        working-directory: ai-models/serving
